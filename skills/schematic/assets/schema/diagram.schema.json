@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ChaitanyaShah26/schematic/schema/diagram.schema.json",
+  "title": "schematic spec",
+  "description": "One diagram. type=graph covers architecture, deployment, data-flow, layered stacks and ERDs; type=sequence covers ordered interactions.",
+  "type": "object",
+  "required": ["id", "title"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$", "description": "Output file stem, e.g. 01-system-context"},
+    "type": {"enum": ["graph", "sequence"], "default": "graph"},
+    "number": {"type": "string", "description": "Shown before the title: '01 · Title'"},
+    "title": {"type": "string"},
+    "subtitle": {"type": "string", "description": "One sentence: what the reader should take away"},
+    "header": {"type": "boolean", "default": true, "description": "false for figures whose caption lives in the document"},
+    "background": {"enum": ["paper", "dots", "transparent"], "default": "paper"},
+    "width": {"type": "number", "description": "Minimum canvas width in px"},
+    "logo_dirs": {"type": "array", "items": {"type": "string"}, "description": "Project logo folders, relative to the spec; searched before the curated logo index"},
+    "layout": {
+      "type": "object",
+      "properties": {
+        "col_width": {"type": "number", "default": 220},
+        "row_height": {"type": "number", "default": 60, "description": "Minimum row height"},
+        "col_gap": {"type": "number", "default": 96},
+        "row_gap": {"type": "number", "default": 48},
+        "uniform_rows": {"type": "boolean", "default": true, "description": "Stretch boxes to their row height"},
+        "col_gaps": {"type": "object", "additionalProperties": {"type": "number"}, "description": "Gap before column N, e.g. {\"3\": 160}"},
+        "row_gaps": {"type": "object", "additionalProperties": {"type": "number"}, "description": "Gap before row N"}
+      },
+      "additionalProperties": false
+    },
+    "nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "participants": {"type": "array", "items": {"$ref": "#/$defs/participant"}},
+    "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+    "numbered": {"type": "boolean", "default": true},
+    "legend": {
+      "type": "object",
+      "properties": {
+        "show": {"type": "boolean", "default": true},
+        "edges": {"type": "array", "items": {"$ref": "#/$defs/edgeKind"}},
+        "statuses": {"type": "array", "items": {"$ref": "#/$defs/status"}},
+        "names": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Override legend wording per edge kind or status"},
+        "badges": {"type": "string", "description": "Legend text for badges"},
+        "show_badges": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "sources": {"type": "array", "items": {"type": "string"}, "maxItems": 5, "description": "Evidence lines printed under the legend"}
+  },
+  "$defs": {
+    "edgeKind": {"enum": ["primary", "secondary", "async", "event", "deploy", "problem", "proposed", "return"]},
+    "status": {"enum": ["verified", "inferred", "proposed", "deprecated", "external"]},
+    "tone": {"enum": ["slate", "blue", "indigo", "violet", "green", "teal", "amber", "rose"]},
+    "side": {"enum": ["l", "r", "t", "b"]},
+    "details": {
+      "type": "object",
+      "description": "Shown in the HTML viewer's details panel. description, evidence (list of file:line or query refs), links ({label,url}); any other string keys appear as facts.",
+      "properties": {
+        "description": {"type": "string"},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "links": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "url": {"type": "string", "format": "uri"}}, "required": ["url"]}}
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"},
+        "label": {"type": "string"},
+        "sub": {"type": "string", "description": "Technology / role line"},
+        "icon": {"type": "string", "description": "Curated logo id or alias (fetch_logos.py list), or si:<slug>, devicon:<name>[:<variant>], lucide:<name>"},
+        "kind": {"enum": ["box", "table", "note"], "default": "box"},
+        "col": {"type": "number", "minimum": 0},
+        "row": {"type": "number", "minimum": 0},
+        "span": {"type": "integer", "minimum": 1, "default": 1},
+        "rows": {"type": "integer", "minimum": 1, "default": 1},
+        "x": {"type": "number"}, "y": {"type": "number"}, "w": {"type": "number"}, "h": {"type": "number"},
+        "status": {"$ref": "#/$defs/status"},
+        "badge": {"type": "string", "description": "Short finding id, e.g. F-03"},
+        "badge_tone": {"enum": ["critical", "high", "medium", "low", "info", "target"]},
+        "tag": {"type": "string", "description": "Displayed id when the same component appears twice"},
+        "show_id": {"type": "boolean"},
+        "fields": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "key": {"enum": ["pk", "fk", "uq", "PK", "FK", "UQ", ""]}}}},
+        "lines": {"type": "array", "items": {"type": "string"}, "description": "Note body; wrap a whole line in ** for bold"},
+        "tone": {"$ref": "#/$defs/tone"},
+        "details": {"$ref": "#/$defs/details"}
+      },
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "label", "members"],
+      "properties": {
+        "id": {"type": "string"}, "label": {"type": "string"}, "icon": {"type": "string"},
+        "tone": {"$ref": "#/$defs/tone"}, "status": {"$ref": "#/$defs/status"},
+        "members": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Node ids or nested group ids"},
+        "pad": {"type": "number", "default": 16}
+      },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": {"type": "string"}, "to": {"type": "string"}, "label": {"type": "string"},
+        "kind": {"$ref": "#/$defs/edgeKind"},
+        "from_side": {"$ref": "#/$defs/side"}, "to_side": {"$ref": "#/$defs/side"},
+        "from_offset": {"type": "number", "description": "-0.5..0.5 fraction of the side, or pixels when |value| > 1"},
+        "to_offset": {"type": "number"},
+        "via": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}},
+        "channel": {"type": "number", "description": "x (or y) of the middle segment of a three-segment route"},
+        "label_pos": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "label_seg": {"type": "integer", "minimum": 0},
+        "arrow": {"enum": ["end", "both", "none"], "default": "end"},
+        "details": {"$ref": "#/$defs/details"}
+      },
+      "additionalProperties": false
+    },
+    "participant": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {"id": {"type": "string"}, "label": {"type": "string"}, "sub": {"type": "string"}, "icon": {"type": "string"},
+                     "status": {"$ref": "#/$defs/status"}, "details": {"$ref": "#/$defs/details"}},
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "description": "One of: message {from,to,label,kind}, note {note,over[]}, divider {divider}, frame {frame,label,steps,else}",
+      "properties": {
+        "from": {"type": "string"}, "to": {"type": "string"}, "label": {"type": "string"}, "kind": {"$ref": "#/$defs/edgeKind"},
+        "note": {"type": "string"}, "over": {"type": "array", "items": {"type": "string"}}, "tone": {"$ref": "#/$defs/tone"},
+        "divider": {"type": "string"},
+        "frame": {"type": "string", "description": "alt, opt, loop, par, critical ..."},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+        "else": {"type": "object", "properties": {"label": {"type": "string"}, "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}}}},
+        "details": {"$ref": "#/$defs/details"}
+      }
+    }
+  }
+}

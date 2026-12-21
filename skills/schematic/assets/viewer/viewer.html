@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="schematic {{VERSION}}">
+<title>{{TITLE}}</title>
+<script>try{var t=localStorage.getItem("sx-theme:{{ID}}")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<style id="sx-fonts">{{FONTS}}</style>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="bar">
+  <h1>{{TITLE}}</h1><span class="sub">{{SUBTITLE}}</span>
+  <span class="spacer"></span>
+  <input id="q" list="nodes" placeholder="Find a component  ( / )" aria-label="Find a component"><datalist id="nodes"></datalist>
+  <button class="btn" id="zout" aria-label="Zoom out">−</button>
+  <button class="btn" id="fit" aria-label="Fit to screen">Fit</button>
+  <button class="btn" id="zin" aria-label="Zoom in">+</button>
+  <button class="btn" id="theme" aria-label="Switch theme">Dark</button>
+  <span class="menu"><button class="btn" id="export" aria-haspopup="true" aria-expanded="false">Export</button>
+    <span class="menu-list" role="menu">
+      <button role="menuitem" data-act="svg">Download SVG (current theme)</button>
+      <button role="menuitem" data-act="png">Download PNG (2×)</button>
+      <button role="menuitem" data-act="print">Print / Save as PDF</button>
+    </span></span>
+  <button class="btn" id="helpbtn" aria-label="Keyboard shortcuts">?</button>
+</header>
+<nav class="chips" aria-label="Show or hide connection types"></nav>
+<main>
+  <div id="stage" aria-label="Diagram canvas. Drag to pan, scroll to zoom."><div id="canvas"></div></div>
+  <aside aria-live="polite"></aside>
+</main>
+<footer>{{FOOTER}}</footer>
+<div id="help" role="dialog" aria-label="Keyboard shortcuts"><div><h3>Shortcuts</h3><table>
+<tr><td><kbd>/</kbd></td><td>find a component</td></tr><tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></td><td>zoom in, out, fit</td></tr>
+<tr><td><kbd>T</kbd></td><td>toggle light / dark</td></tr><tr><td><kbd>Esc</kbd></td><td>clear focus</td></tr>
+<tr><td>click</td><td>component or connection details</td></tr><tr><td>drag / scroll</td><td>pan / zoom</td></tr></table></div></div>
+<div class="toast" role="status"></div>
+<template id="svg-light">{{SVG_LIGHT}}</template>
+<template id="svg-dark">{{SVG_DARK}}</template>
+<script type="application/json" id="sx-data">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>
