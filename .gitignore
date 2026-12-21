@@ -1,0 +1,17 @@
+
+# Build output
+# OS / editors
+# Python
+*.py[cod]
+*.tmp
+.DS_Store
+.idea/
+.pytest_cache/
+.venv/
+.vscode/
+Thumbs.db
+__pycache__/
+_canvasify/
+dist/
+out/
+venv/
