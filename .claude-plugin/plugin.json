@@ -1,0 +1,19 @@
+{
+  "name": "schematic",
+  "version": "1.0.0",
+  "description": "Calm, editorial architecture, sequence and ERD diagrams with official technology logos, exported as SVG, PNG and a single-file interactive HTML viewer.",
+  "author": {
+    "name": "ChaitanyaShah26"
+  },
+  "homepage": "https://github.com/ChaitanyaShah26/schematic",
+  "repository": "https://github.com/ChaitanyaShah26/schematic",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "schematic",
+    "diagrams",
+    "architecture",
+    "svg"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "schematic-marketplace",
+  "owner": {
+    "name": "ChaitanyaShah26"
+  },
+  "description": "Marketplace entry for the schematic skill.",
+  "plugins": [
+    {
+      "name": "schematic",
+      "source": "./",
+      "description": "Calm, editorial architecture, sequence and ERD diagrams with official technology logos, exported as SVG, PNG and a single-file interactive HTML viewer."
+    }
+  ]
+}
