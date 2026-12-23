@@ -1,0 +1,35 @@
+{
+  "id": "02-checkout-sequence",
+  "type": "sequence",
+  "number": "02",
+  "title": "Checkout: cache-aside read and payment",
+  "subtitle": "Example flow. Numbered messages in call order; dashed grey arrows are responses.",
+  "participants": [
+    {"id": "user", "label": "Shopper", "sub": "browser", "icon": "browser"},
+    {"id": "api", "label": "Orders API", "sub": "FastAPI", "icon": "fastapi",
+     "details": {"description": "Validates the cart and creates the payment intent."}},
+    {"id": "cache", "label": "Redis", "sub": "cart cache", "icon": "redis"},
+    {"id": "db", "label": "PostgreSQL", "sub": "orders", "icon": "postgresql"},
+    {"id": "pay", "label": "Stripe", "sub": "payments", "icon": "stripe", "status": "external"}
+  ],
+  "steps": [
+    {"from": "user", "to": "api", "label": "POST /checkout", "kind": "primary"},
+    {"from": "api", "to": "cache", "label": "GET cart:{id}", "kind": "secondary"},
+    {"frame": "alt", "label": "cache miss", "steps": [
+      {"from": "api", "to": "db", "label": "SELECT cart items", "kind": "secondary"},
+      {"from": "db", "to": "api", "label": "rows", "kind": "return"},
+      {"from": "api", "to": "cache", "label": "SET cart:{id} EX 300", "kind": "secondary"}
+    ], "else": {"label": "cache hit", "steps": [
+      {"from": "cache", "to": "api", "label": "cart JSON", "kind": "return"}
+    ]}},
+    {"from": "api", "to": "api", "label": "validate stock and totals", "kind": "secondary"},
+    {"from": "api", "to": "pay", "label": "create PaymentIntent", "kind": "primary"},
+    {"from": "pay", "to": "api", "label": "client_secret", "kind": "return"},
+    {"note": "The order row is written before the client confirms the card, so a retry is idempotent.", "over": ["api", "db"]},
+    {"from": "api", "to": "db", "label": "INSERT order (pending)", "kind": "primary"},
+    {"from": "api", "to": "user", "label": "201 Created", "kind": "return"},
+    {"divider": "later, asynchronously"},
+    {"from": "pay", "to": "api", "label": "webhook payment_intent.succeeded", "kind": "event"}
+  ],
+  "sources": ["Example data for illustration."]
+}

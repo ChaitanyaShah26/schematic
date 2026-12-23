@@ -1,0 +1,235 @@
+{
+  "id": "01-web-app-architecture",
+  "type": "graph",
+  "number": "01",
+  "title": "Web shop: runtime architecture",
+  "subtitle": "Example system. The primary request path is solid teal, queued work is dashed and events are dotted; the badge marks a known hotspot.",
+  "layout": {
+    "col_width": 210,
+    "col_gap": 92,
+    "row_gap": 40
+  },
+  "groups": [
+    {
+      "id": "g-cluster",
+      "label": "Kubernetes cluster",
+      "icon": "kubernetes",
+      "tone": "blue",
+      "members": [
+        "g-app",
+        "worker"
+      ]
+    },
+    {
+      "id": "g-app",
+      "label": "Application pods",
+      "icon": "pod",
+      "tone": "indigo",
+      "members": [
+        "web",
+        "api"
+      ]
+    },
+    {
+      "id": "g-data",
+      "label": "Data tier (managed)",
+      "icon": "database",
+      "tone": "green",
+      "members": [
+        "db",
+        "cache",
+        "bus"
+      ]
+    },
+    {
+      "id": "g-ext",
+      "label": "Third-party services",
+      "icon": "link",
+      "tone": "violet",
+      "members": [
+        "pay",
+        "mail"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Shopper",
+      "sub": "browser or mobile",
+      "icon": "user",
+      "col": 0,
+      "row": 1,
+      "show_id": false
+    },
+    {
+      "id": "edge",
+      "label": "CDN + WAF",
+      "sub": "TLS, caching, bot rules",
+      "icon": "cloudflare",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "web",
+      "label": "Storefront",
+      "sub": "Next.js SSR",
+      "icon": "nextjs",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "api",
+      "label": "Orders API",
+      "sub": "FastAPI \u00b7 3 replicas",
+      "icon": "fastapi",
+      "col": 2,
+      "row": 1,
+      "badge": "F-01",
+      "badge_tone": "high",
+      "details": {
+        "description": "Owns carts, orders and payment intents.",
+        "runtime": "Python 3.12, uvicorn",
+        "evidence": [
+          "services/orders/app/main.py:12",
+          "deploy/orders.yaml:4"
+        ]
+      }
+    },
+    {
+      "id": "worker",
+      "label": "Order worker",
+      "sub": "consumes order events",
+      "icon": "python",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "db",
+      "label": "PostgreSQL",
+      "sub": "orders, customers",
+      "icon": "postgresql",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "cache",
+      "label": "Redis",
+      "sub": "sessions, rate limits",
+      "icon": "redis",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "bus",
+      "label": "Kafka",
+      "sub": "order.created topic",
+      "icon": "kafka",
+      "col": 3,
+      "row": 2
+    },
+    {
+      "id": "pay",
+      "label": "Stripe",
+      "sub": "card payments",
+      "icon": "stripe",
+      "col": 4,
+      "row": 0,
+      "status": "external"
+    },
+    {
+      "id": "mail",
+      "label": "Mailgun",
+      "sub": "receipts",
+      "icon": "mailgun",
+      "col": 4,
+      "row": 2,
+      "status": "external"
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "edge",
+      "label": "HTTPS",
+      "kind": "primary"
+    },
+    {
+      "from": "edge",
+      "to": "web",
+      "label": "pages",
+      "kind": "primary"
+    },
+    {
+      "from": "edge",
+      "to": "api",
+      "label": "/api/*",
+      "kind": "primary"
+    },
+    {
+      "from": "web",
+      "to": "api",
+      "label": "REST",
+      "kind": "secondary",
+      "from_side": "b",
+      "to_side": "t"
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "label": "SQL",
+      "kind": "primary"
+    },
+    {
+      "from": "api",
+      "to": "cache",
+      "label": "GET/SET",
+      "kind": "secondary"
+    },
+    {
+      "from": "api",
+      "to": "bus",
+      "label": "publish",
+      "kind": "event"
+    },
+    {
+      "from": "bus",
+      "to": "worker",
+      "label": "consume",
+      "kind": "async",
+      "from_side": "l",
+      "to_side": "r"
+    },
+    {
+      "from": "api",
+      "to": "pay",
+      "label": "payment intent",
+      "kind": "primary",
+      "via": [
+        [
+          975,
+          124
+        ],
+        [
+          1290,
+          124
+        ]
+      ]
+    },
+    {
+      "from": "worker",
+      "to": "mail",
+      "label": "send receipt",
+      "kind": "async",
+      "from_side": "b",
+      "to_side": "b",
+      "channel": 508
+    }
+  ],
+  "legend": {
+    "badges": "finding ID"
+  },
+  "sources": [
+    "Example data for illustration. Replace with real evidence: file paths, dashboards, or runtime queries."
+  ]
+}

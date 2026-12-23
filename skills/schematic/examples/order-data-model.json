@@ -1,0 +1,208 @@
+{
+  "id": "03-order-data-model",
+  "type": "graph",
+  "number": "03",
+  "title": "Orders: data model",
+  "subtitle": "Example ERD. Arrows point from the referencing table to the referenced table.",
+  "layout": {
+    "col_width": 230,
+    "col_gap": 110,
+    "row_gap": 40,
+    "uniform_rows": false
+  },
+  "groups": [
+    {
+      "id": "g-db",
+      "label": "PostgreSQL \u00b7 schema shop",
+      "icon": "postgresql",
+      "tone": "green",
+      "members": [
+        "customers",
+        "orders",
+        "order_items",
+        "products",
+        "payments"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "customers",
+      "kind": "table",
+      "label": "customers",
+      "col": 0,
+      "row": 0,
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "email",
+          "type": "citext",
+          "key": "uq"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "kind": "table",
+      "label": "orders",
+      "col": 1,
+      "row": 0,
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk"
+        },
+        {
+          "name": "status",
+          "type": "order_status"
+        },
+        {
+          "name": "total_cents",
+          "type": "bigint"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "kind": "table",
+      "label": "order_items",
+      "col": 2,
+      "row": 0,
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "fk"
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "key": "fk"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "unit_cents",
+          "type": "bigint"
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "kind": "table",
+      "label": "products",
+      "col": 2,
+      "row": 1,
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "sku",
+          "type": "text",
+          "key": "uq"
+        },
+        {
+          "name": "price_cents",
+          "type": "bigint"
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "kind": "table",
+      "label": "payments",
+      "col": 1,
+      "row": 1,
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "key": "fk"
+        },
+        {
+          "name": "provider_ref",
+          "type": "text",
+          "key": "uq"
+        },
+        {
+          "name": "state",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "kind": "note",
+      "label": "Reading this model",
+      "col": 0,
+      "row": 1,
+      "tone": "amber",
+      "lines": [
+        "One order has many items and at most one successful payment.",
+        "**Hot index: orders(customer_id, created_at DESC)**"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "orders",
+      "to": "customers",
+      "label": "N:1",
+      "kind": "secondary"
+    },
+    {
+      "from": "order_items",
+      "to": "orders",
+      "label": "N:1",
+      "kind": "secondary"
+    },
+    {
+      "from": "order_items",
+      "to": "products",
+      "label": "N:1",
+      "kind": "secondary"
+    },
+    {
+      "from": "payments",
+      "to": "orders",
+      "label": "N:1",
+      "kind": "secondary"
+    }
+  ],
+  "sources": [
+    "Example data for illustration."
+  ],
+  "legend": {
+    "names": {
+      "secondary": "foreign key reference (N:1)"
+    }
+  }
+}
