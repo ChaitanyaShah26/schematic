@@ -1,0 +1,27 @@
+name: Bug report
+description: The skill or a script produced wrong or broken output.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: Skill version, description: "metadata.version in SKILL.md"}
+    validations: {required: true}
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Cursor, Codex, OpenCode, Gemini CLI, Other]
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The prompt or command, and a minimal input file if you can share one. Remove anything confidential.
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected and actual result}
+    validations: {required: true}
+  - type: textarea
+    id: env
+    attributes: {label: Environment, description: "OS, Python version, browser, other tool versions"}
