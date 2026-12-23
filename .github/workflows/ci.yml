@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Cache logos
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/schematic/logos
           key: logos-${{ hashFiles('skills/schematic/assets/logo-index.json') }}
