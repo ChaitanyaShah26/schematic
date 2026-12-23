@@ -29,7 +29,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Package
         run: python3 scripts/package_skill.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: schematic-skill
           path: dist/schematic.zip
