@@ -51,7 +51,7 @@ git clone https://github.com/ChaitanyaShah26/schematic && cd schematic
 | OpenCode | `~/.config/opencode/skills/` | `.opencode/skills/` |
 | Codex and other `.agents`-aware agents | `~/.agents/skills/` | `.agents/skills/` |
 | Any other Agent Skills client | `--dest <its skills folder>` | |
-| Claude Code plugin | `/plugin marketplace add your-user/schematic` then `/plugin install schematic@schematic-marketplace` | |
+| Claude Code plugin | `/plugin marketplace add ChaitanyaShah26/schematic` then `/plugin install schematic@schematic-marketplace` | |
 | Claude.ai | upload `dist/schematic.zip` (build it with `python3 scripts/package_skill.py`) | |
 
 Agent folder conventions change; check your agent's documentation if a path does not load.
